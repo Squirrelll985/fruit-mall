@@ -1,0 +1,48 @@
+server:
+  port: ${APP_PORT:8080}
+  address: 127.0.0.1
+  servlet:
+    session:
+      timeout: 120m
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: fruit-mall
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:fruit_mall_demo}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.fruitmall.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+
+mall:
+  upload-path: ./uploads/
+  page-size: 8
+
+logging:
+  level:
+    root: info
+    com.fruitmall: info

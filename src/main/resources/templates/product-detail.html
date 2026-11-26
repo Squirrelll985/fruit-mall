@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.name} + ' - 果然鲜水果商城'">商品详情</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a th:href="@{/products(categoryId=${product.categoryId})}" th:text="${product.categoryName}">分类</a>
+        <span>/</span><span th:text="${product.name}">商品</span>
+    </div>
+
+    <div class="detail-wrap">
+        <div class="detail-image">
+            <img th:src="${product.coverImage}" th:alt="${product.name}">
+        </div>
+        <div class="detail-info">
+            <h1 th:text="${product.name}">商品名称</h1>
+            <div class="subtitle" th:text="${product.subtitle}">副标题</div>
+
+            <div class="price-box">
+                <div class="price-row">
+                    <span class="price">¥<span th:text="${@vh.money(product.price)}">0.00</span></span>
+                    <span class="price-old" th:if="${product.originalPrice != null}"
+                          th:text="${'市场价 ¥' + @vh.money(product.originalPrice)}">0.00</span>
+                </div>
+                <div class="meta-row" style="margin-top:8px">
+                    <span>已售 <b th:text="${product.sales}">0</b> 件</span>
+                    <span th:text="${'库存 ' + product.stock + ' ' + product.unit}">库存</span>
+                </div>
+            </div>
+
+            <table class="detail-table">
+                <tr>
+                    <td>产地</td>
+                    <td th:text="${product.origin}">产地</td>
+                </tr>
+                <tr>
+                    <td>规格</td>
+                    <td th:text="${product.unit}">份</td>
+                </tr>
+                <tr>
+                    <td>店铺</td>
+                    <td>
+                        <span th:text="${shop.shopName}">店铺名</span>
+                        <span class="tag tag-grey" style="margin-left:8px" th:text="${shop.intro}">简介</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>运费</td>
+                    <td>单笔满 39 元包邮，不满收 5 元</td>
+                </tr>
+            </table>
+
+            <div class="buy-row">
+                <div class="qty">
+                    <button type="button" data-step="-1">-</button>
+                    <input type="number" value="1" min="1" th:max="${product.stock}" data-qty-input>
+                    <button type="button" data-step="1">+</button>
+                </div>
+                <button class="btn btn-accent btn-lg" type="button"
+                        th:attr="data-add-cart=${product.id}" th:disabled="${product.stock <= 0}">
+                    加入购物车
+                </button>
+                <a class="btn btn-lg" href="/cart">去购物车</a>
+            </div>
+            <p class="tip">下单后 48 小时内发货，生鲜商品支持坏果包赔，签收后请及时开箱检查。</p>
+        </div>
+    </div>
+
+    <div class="detail-desc">
+        <h3>商品详情</h3>
+        <p th:text="${product.description}">商品描述</p>
+        <p th:text="${'发货地：' + product.origin + '　|　发货店铺：' + shop.shopName + '　|　包装：' + product.unit + '装'}"></p>
+    </div>
+
+    <section class="section" th:if="${!related.isEmpty()}">
+        <div class="section-head">
+            <h2>同类推荐<span>买过的顾客还看了这些</span></h2>
+        </div>
+        <div class="product-grid">
+            <a class="product-card" th:each="p : ${related}" th:href="@{'/product/' + ${p.id}}">
+                <span class="thumb"><img th:src="${p.coverImage}" th:alt="${p.name}"></span>
+                <div class="body">
+                    <div class="name" th:text="${p.name}">商品名称</div>
+                    <div class="subtitle" th:text="${p.subtitle}">卖点</div>
+                    <div class="price-row">
+                        <span class="price">¥<span th:text="${@vh.money(p.price)}">0.00</span></span>
+                        <span class="price-old" th:if="${p.originalPrice != null}"
+                              th:text="${'¥' + @vh.money(p.originalPrice)}">0.00</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

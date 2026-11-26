@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品管理 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="/merchant">商家中心</a><span>/</span><span>商品管理</span>
+    </div>
+
+    <div class="admin-shell">
+        <div th:replace="~{fragments :: merchantSide('products')}"></div>
+
+        <div class="admin-main">
+            <div class="page-title">
+                <div>
+                    <h2>商品管理</h2>
+                    <div class="desc" th:text="${'当前店铺：' + shop.shopName + '，共 ' + result.total + ' 件商品'}">说明</div>
+                </div>
+                <a class="btn btn-primary" href="/merchant/product/form">+ 发布新商品</a>
+            </div>
+
+            <div class="panel">
+                <div class="panel-body" style="padding-bottom:6px">
+                    <form action="/merchant/products" method="get" style="display:flex;gap:10px;align-items:center">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索商品名称"
+                               style="height:36px;padding:0 12px;border:1px solid #dfe2e6;border-radius:6px;width:240px">
+                        <select name="shelfStatus" style="height:36px;padding:0 10px;border:1px solid #dfe2e6;border-radius:6px">
+                            <option value="">全部状态</option>
+                            <option value="1" th:selected="${shelfStatus != null and shelfStatus == 1}">已上架</option>
+                            <option value="0" th:selected="${shelfStatus != null and shelfStatus == 0}">已下架</option>
+                        </select>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="text-link" href="/merchant/products" style="margin-left:auto">重置</a>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th style="width:34%">商品</th>
+                            <th>分类</th>
+                            <th>售价</th>
+                            <th>库存</th>
+                            <th>销量</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${result.list}">
+                            <td>
+                                <div class="cell-product">
+                                    <img class="thumb-sm" th:src="${p.coverImage}" th:alt="${p.name}">
+                                    <div>
+                                        <div class="name" th:text="${p.name}">商品</div>
+                                        <div class="sub" th:text="${p.subtitle}">副标题</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${p.categoryName}">分类</td>
+                            <td>
+                                <span th:text="${'¥' + @vh.money(p.price)}">价格</span>
+                                <div class="sub" style="font-size:12px;color:#9aa0a8"
+                                     th:if="${p.originalPrice != null}"
+                                     th:text="${'原价 ¥' + @vh.money(p.originalPrice)}">原价</div>
+                            </td>
+                            <td th:text="${p.stock}">库存</td>
+                            <td th:text="${p.sales}">销量</td>
+                            <td>
+                                <span class="tag" th:if="${p.shelfStatus == 1}">已上架</span>
+                                <span class="tag tag-grey" th:if="${p.shelfStatus == 0}">已下架</span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-sm" th:href="@{/merchant/product/form(id=${p.id})}">编辑</a>
+                                    <button class="btn btn-sm" type="button" th:if="${p.shelfStatus == 1}"
+                                            th:attr="data-shelf=${p.id},data-status=0">下架</button>
+                                    <button class="btn btn-sm" type="button" th:if="${p.shelfStatus == 0}"
+                                            th:attr="data-shelf=${p.id},data-status=1">上架</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${result.total == 0}">
+                            <td colspan="7" style="text-align:center;color:#7b838f;padding:30px">
+                                还没有商品，点右上角“发布新商品”开始上架
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments :: pager(${result}, ${pageUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

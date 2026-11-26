@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>确认订单 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="/cart">购物车</a><span>/</span><span>确认订单</span>
+    </div>
+
+    <form data-order-form>
+        <div class="cart-layout">
+            <div>
+                <div class="panel" style="margin-bottom:16px">
+                    <div class="panel-head">
+                        <h3>收货信息</h3>
+                        <span style="font-size:12px;color:#7b838f">点击下方地址可直接填入</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="address-card" th:each="a, stat : ${addresses}"
+                             th:attr="data-receiver=${a.receiver},data-phone=${a.phone},
+                                      data-region=${a.region},data-detail=${a.detail}"
+                             th:classappend="${stat.first} ? 'on' : ''">
+                            <div>
+                                <span class="name" th:text="${a.receiver}">收货人</span>
+                                <span th:text="${a.phone}">电话</span>
+                                <span class="tag tag-grey" th:if="${a.isDefault == 1}">默认</span>
+                            </div>
+                            <div style="color:#3d4450;font-size:13px;margin-top:4px"
+                                 th:text="${a.region + ' ' + a.detail}">地址</div>
+                        </div>
+                        <p th:if="${addresses.isEmpty()}" class="tip">还没有保存的收货地址，请直接填写。</p>
+
+                        <div class="form-row" style="margin-top:16px">
+                            <div class="field">
+                                <label>收货人</label>
+                                <input type="text" name="receiverName" maxlength="20"
+                                       th:value="${addresses.isEmpty() ? '' : addresses[0].receiver}">
+                            </div>
+                            <div class="field">
+                                <label>联系电话</label>
+                                <input type="text" name="receiverPhone" maxlength="11"
+                                       th:value="${addresses.isEmpty() ? '' : addresses[0].phone}">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>收货地址</label>
+                            <input type="text" name="receiverAddress" maxlength="120"
+                                   th:value="${addresses.isEmpty() ? '' : addresses[0].region + ' ' + addresses[0].detail}">
+                        </div>
+                        <div class="field" style="margin-bottom:0">
+                            <label>订单备注（选填）</label>
+                            <input type="text" name="remark" maxlength="100" placeholder="例如：工作日白天送，放快递柜">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3>商品清单</h3>
+                        <span style="font-size:12px;color:#7b838f"
+                              th:text="${'共 ' + groups.size() + ' 家店铺，将生成 ' + groups.size() + ' 张订单'}">店铺数</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="confirm-shop" th:each="g : ${groups}">
+                            <div class="confirm-shop-head">
+                                <span th:text="${'🏪 ' + g.shopName}">店铺</span>
+                                <span th:text="${'运费 ¥' + @vh.money(g.freight)}">运费</span>
+                            </div>
+                            <div class="confirm-item" th:each="item : ${g.items}">
+                                <img th:src="${item.coverImage}" th:alt="${item.productName}">
+                                <div class="grow">
+                                    <div th:text="${item.productName}">商品</div>
+                                    <div style="font-size:12px;color:#7b838f">
+                                        <span th:text="${'¥' + @vh.money(item.price)}">单价</span>
+                                        <span th:text="${' × ' + item.quantity + ' ' + item.unit}">数量</span>
+                                    </div>
+                                </div>
+                                <div class="amount" th:text="${'¥' + @vh.money(item.subtotal)}">小计</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="summary">
+                <h3>订单结算</h3>
+                <div class="summary-row">
+                    <span>商品金额</span>
+                    <span th:text="${'¥' + @vh.money(goodsTotal)}">0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>运费</span>
+                    <span th:text="${'¥' + @vh.money(freightTotal)}">0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>应付金额</span>
+                    <b th:text="${'¥' + @vh.money(payTotal)}">0.00</b>
+                </div>
+                <button class="btn btn-accent btn-lg btn-block" type="submit">提交订单</button>
+                <p class="tip">演示环境不会真实扣款，提交后可在“我的订单”里模拟支付。</p>
+            </aside>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

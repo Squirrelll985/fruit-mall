@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="auth-page">
+    <div class="auth-card">
+        <h2>欢迎回来</h2>
+        <p class="sub">登录后可下单、查看订单，商家与管理员也在这里登录</p>
+        <form data-login-form>
+            <p class="form-error"></p>
+            <div class="field">
+                <label>账号</label>
+                <input type="text" name="username" placeholder="请输入用户名" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>密码</label>
+                <input type="password" name="password" placeholder="请输入密码" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">登录</button>
+        </form>
+        <div class="auth-foot">
+            还没有账号？<a href="/register" style="color:#2f7d4f">立即注册</a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

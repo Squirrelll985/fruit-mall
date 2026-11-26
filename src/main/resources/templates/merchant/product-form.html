@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product == null ? '发布商品' : '编辑商品'} + ' - 果然鲜水果商城'">商品编辑</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="/merchant">商家中心</a><span>/</span>
+        <a href="/merchant/products">商品管理</a><span>/</span>
+        <span th:text="${product == null ? '发布商品' : '编辑商品'}">编辑</span>
+    </div>
+
+    <div class="admin-shell">
+        <div th:replace="~{fragments :: merchantSide('products')}"></div>
+
+        <div class="admin-main">
+            <div class="page-title">
+                <div>
+                    <h2 th:text="${product == null ? '发布新商品' : '编辑商品'}">编辑商品</h2>
+                    <div class="desc" th:text="${'所属店铺：' + shop.shopName}">店铺</div>
+                </div>
+                <a class="btn" href="/merchant/products">返回列表</a>
+            </div>
+
+            <div class="panel">
+                <div class="panel-body">
+                    <form data-product-form th:attr="data-id=${product == null ? '' : product.id}">
+                        <div class="form-row">
+                            <div class="field">
+                                <label>商品名称</label>
+                                <input type="text" name="name" maxlength="60" placeholder="例如：山东烟台红富士苹果 5斤装"
+                                       th:value="${product == null ? '' : product.name}">
+                            </div>
+                            <div class="field">
+                                <label>所属分类</label>
+                                <select name="categoryId">
+                                    <option value="">请选择分类</option>
+                                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                            th:selected="${product != null and product.categoryId == c.id}">分类</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>卖点副标题</label>
+                            <input type="text" name="subtitle" maxlength="60" placeholder="一句话说明口感或规格"
+                                   th:value="${product == null ? '' : product.subtitle}">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="field">
+                                <label>售价（元）</label>
+                                <input type="text" name="price" placeholder="0.00"
+                                       th:value="${product == null ? '' : @vh.money(product.price)}">
+                            </div>
+                            <div class="field">
+                                <label>划线原价（元，选填）</label>
+                                <input type="text" name="originalPrice" placeholder="留空表示没有划线价"
+                                       th:value="${product == null or product.originalPrice == null ? '' : @vh.money(product.originalPrice)}">
+                            </div>
+                            <div class="field">
+                                <label>计量单位</label>
+                                <input type="text" name="unit" maxlength="6" placeholder="箱 / 份 / 盒"
+                                       th:value="${product == null ? '箱' : product.unit}">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="field">
+                                <label>库存</label>
+                                <input type="text" name="stock" placeholder="0"
+                                       th:value="${product == null ? '' : product.stock}">
+                            </div>
+                            <div class="field">
+                                <label>产地</label>
+                                <input type="text" name="origin" maxlength="30" placeholder="例如：山东烟台"
+                                       th:value="${product == null ? '' : product.origin}">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>商品详情</label>
+                            <textarea name="description" rows="5" placeholder="描述采摘时间、储存方式、口感等"
+                                      th:text="${product == null ? '' : product.description}"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="field">
+                                <label>商品主图</label>
+                                <div style="display:flex;gap:14px;align-items:center">
+                                    <img th:src="${product == null ? '/img/default-fruit.png' : product.coverImage}"
+                                         data-cover-preview alt="商品主图"
+                                         style="width:96px;height:96px;border-radius:8px;object-fit:cover;border:1px solid #e8eaed">
+                                    <div>
+                                        <input type="file" accept="image/png,image/jpeg,image/webp" data-upload
+                                               style="height:auto;border:0;padding:0">
+                                        <div class="hint">支持 jpg / png / webp，不超过 5MB</div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="coverImage"
+                                       th:value="${product == null ? '' : product.coverImage}">
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;margin-top:8px">
+                            <button class="btn btn-primary" type="submit">保存商品</button>
+                            <a class="btn" href="/merchant/products">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

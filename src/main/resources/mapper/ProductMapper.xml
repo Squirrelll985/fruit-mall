@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fruitmall.mapper.ProductMapper">
+
+    <sql id="baseColumns">
+        p.id, p.shop_id, p.category_id, p.name, p.subtitle, p.price, p.original_price,
+        p.unit, p.stock, p.sales, p.origin, p.description, p.cover_image,
+        p.shelf_status, p.create_time, p.update_time,
+        s.shop_name, c.name AS category_name
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (p.name LIKE CONCAT('%', #{keyword}, '%') OR p.subtitle LIKE CONCAT('%', #{keyword}, '%')
+                OR p.origin LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">AND p.category_id = #{categoryId}</if>
+            <if test="shopId != null">AND p.shop_id = #{shopId}</if>
+            <if test="shelfStatus != null">AND p.shelf_status = #{shelfStatus}</if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.fruitmall.entity.Product">
+        SELECT <include refid="baseColumns"/>
+        FROM t_product p
+        JOIN t_shop s ON s.id = p.shop_id
+        JOIN t_category c ON c.id = p.category_id
+        <include refid="searchWhere"/>
+        <choose>
+            <when test="sort == 'sales'">ORDER BY p.sales DESC, p.id DESC</when>
+            <when test="sort == 'priceAsc'">ORDER BY p.price ASC, p.id DESC</when>
+            <when test="sort == 'priceDesc'">ORDER BY p.price DESC, p.id DESC</when>
+            <otherwise>ORDER BY p.update_time DESC, p.id DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM t_product p
+        JOIN t_shop s ON s.id = p.shop_id
+        JOIN t_category c ON c.id = p.category_id
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.fruitmall.entity.Product">
+        SELECT <include refid="baseColumns"/>
+        FROM t_product p
+        JOIN t_shop s ON s.id = p.shop_id
+        JOIN t_category c ON c.id = p.category_id
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_product(shop_id, category_id, name, subtitle, price, original_price, unit,
+                              stock, sales, origin, description, cover_image, shelf_status, create_time, update_time)
+        VALUES(#{shopId}, #{categoryId}, #{name}, #{subtitle}, #{price}, #{originalPrice}, #{unit},
+               #{stock}, 0, #{origin}, #{description}, #{coverImage}, #{shelfStatus}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE t_product
+        SET category_id = #{categoryId},
+            name = #{name},
+            subtitle = #{subtitle},
+            price = #{price},
+            original_price = #{originalPrice},
+            unit = #{unit},
+            stock = #{stock},
+            origin = #{origin},
+            description = #{description},
+            cover_image = #{coverImage},
+            update_time = NOW()
+        WHERE id = #{id} AND shop_id = #{shopId}
+    </update>
+
+    <update id="updateShelf">
+        UPDATE t_product SET shelf_status = #{shelfStatus}, update_time = NOW()
+        WHERE id = #{id} AND shop_id = #{shopId}
+    </update>
+
+    <update id="decreaseStock">
+        UPDATE t_product
+        SET stock = stock - #{quantity}, sales = sales + #{quantity}
+        WHERE id = #{id} AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="increaseStock">
+        UPDATE t_product
+        SET stock = stock + #{quantity}, sales = GREATEST(sales - #{quantity}, 0)
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByShop" resultType="int">
+        SELECT COUNT(*) FROM t_product
+        <where>
+            <if test="shopId != null">AND shop_id = #{shopId}</if>
+            <if test="shelfStatus != null">AND shelf_status = #{shelfStatus}</if>
+        </where>
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM t_product
+    </select>
+
+    <select id="topSales" resultType="com.fruitmall.entity.Product">
+        SELECT <include refid="baseColumns"/>
+        FROM t_product p
+        JOIN t_shop s ON s.id = p.shop_id
+        JOIN t_category c ON c.id = p.category_id
+        WHERE p.shelf_status = 1
+        ORDER BY p.sales DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="lowStock" resultType="com.fruitmall.entity.Product">
+        SELECT <include refid="baseColumns"/>
+        FROM t_product p
+        JOIN t_shop s ON s.id = p.shop_id
+        JOIN t_category c ON c.id = p.category_id
+        <where>
+            p.shelf_status = 1 AND p.stock &lt; #{threshold}
+            <if test="shopId != null">AND p.shop_id = #{shopId}</if>
+        </where>
+        ORDER BY p.stock ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

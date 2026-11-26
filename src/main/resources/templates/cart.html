@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>购物车 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span><span>购物车</span>
+    </div>
+
+    <div class="empty" th:if="${items.isEmpty()}">
+        <div class="icon">🧺</div>
+        <p>购物车还是空的，先去挑几样当季水果吧</p>
+        <a class="btn btn-primary" href="/products">去逛逛</a>
+    </div>
+
+    <div class="cart-layout" th:if="${!items.isEmpty()}">
+        <div class="panel">
+            <table class="cart-table" data-cart-table>
+                <thead>
+                <tr>
+                    <th style="width:46%">商品</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <th:block th:each="item, stat : ${items}">
+                    <tr th:if="${stat.first or items[stat.index - 1].shopId != item.shopId}">
+                        <td colspan="5" style="padding:0;border-bottom:0">
+                            <div class="cart-shop">🏪 <span th:text="${item.shopName}">店铺</span></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="cart-product">
+                                <img th:src="${item.coverImage}" th:alt="${item.productName}">
+                                <div class="info">
+                                    <a th:href="@{'/product/' + ${item.productId}}" th:text="${item.productName}">商品</a>
+                                    <span class="tag tag-grey" th:text="${'库存 ' + item.stock + ' ' + item.unit}">库存</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>¥<span th:text="${@vh.money(item.price)}">0.00</span></td>
+                        <td>
+                            <div class="qty">
+                                <button type="button" data-step="-1">-</button>
+                                <input type="number" th:value="${item.quantity}" min="1"
+                                       th:max="${item.stock}" th:attr="data-cart-qty=${item.id}">
+                                <button type="button" data-step="1">+</button>
+                            </div>
+                        </td>
+                        <td><b th:text="${'¥' + @vh.money(item.subtotal)}">0.00</b></td>
+                        <td>
+                            <button class="text-link" type="button" th:attr="data-cart-remove=${item.id}">移除</button>
+                        </td>
+                    </tr>
+                </th:block>
+                </tbody>
+            </table>
+        </div>
+
+        <aside class="summary">
+            <h3>结算信息</h3>
+            <div class="summary-row">
+                <span>商品件数</span>
+                <span th:text="${items.size() + ' 种'}">0</span>
+            </div>
+            <div class="summary-row">
+                <span>商品金额</span>
+                <span th:text="${'¥' + @vh.money(total)}">0.00</span>
+            </div>
+            <div class="summary-row">
+                <span>运费</span>
+                <span>满 39 元包邮</span>
+            </div>
+            <div class="summary-row total">
+                <span>合计</span>
+                <b th:text="${'¥' + @vh.money(total)}">0.00</b>
+            </div>
+            <a class="btn btn-accent btn-lg btn-block" href="/order/confirm">去结算</a>
+            <p class="tip">提交订单时会按店铺拆分成多张订单，分别计算运费。</p>
+        </aside>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

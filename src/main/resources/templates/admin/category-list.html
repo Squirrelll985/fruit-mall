@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>分类维护 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="/admin/dashboard">平台管理</a><span>/</span><span>分类维护</span>
+    </div>
+
+    <div class="admin-shell">
+        <div th:replace="~{fragments :: adminSide('categories')}"></div>
+
+        <div class="admin-main">
+            <div class="page-title">
+                <div>
+                    <h2>分类维护</h2>
+                    <div class="desc">分类下还有商品时不允许删除，避免商品失去归属</div>
+                </div>
+                <button class="btn btn-primary" type="button" data-add-category>+ 新增分类</button>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>排序</th>
+                            <th>分类名称</th>
+                            <th>图标</th>
+                            <th>在售商品</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th style="width:150px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td th:text="${c.sortNo}">1</td>
+                            <td><b th:text="${c.name}">分类</b></td>
+                            <td th:text="${c.icon}">图标</td>
+                            <td th:text="${c.productCount}">0</td>
+                            <td>
+                                <span class="tag" th:if="${c.status == 1}">启用</span>
+                                <span class="tag tag-grey" th:if="${c.status == 0}">停用</span>
+                            </td>
+                            <td th:text="${@vh.date(c.createTime)}">时间</td>
+                            <td>
+                                <div class="actions">
+                                    <button class="btn btn-sm" type="button"
+                                            th:attr="data-edit-category=${c.id},data-cname=${c.name},
+                                                     data-csort=${c.sortNo},data-cicon=${c.icon},
+                                                     data-cstatus=${c.status}">
+                                        编辑
+                                    </button>
+                                    <button class="btn btn-sm" type="button" th:attr="data-del-category=${c.id}">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- 新增/编辑分类弹层 -->
+<div class="modal-mask" id="category-modal">
+    <div class="modal">
+        <h3>新增分类</h3>
+        <div class="field">
+            <label>分类名称</label>
+            <input type="text" name="name" maxlength="16" placeholder="例如：时令鲜果">
+        </div>
+        <div class="form-row">
+            <div class="field">
+                <label>排序号</label>
+                <input type="text" name="sortNo" placeholder="越小越靠前">
+            </div>
+            <div class="field">
+                <label>状态</label>
+                <select name="status">
+                    <option value="1">启用</option>
+                    <option value="0">停用</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label>图标（可填一个表情符号）</label>
+            <input type="text" name="icon" maxlength="4" placeholder="🍎">
+        </div>
+        <div class="modal-actions">
+            <button class="btn" type="button" data-close-modal>取消</button>
+            <button class="btn btn-primary" type="button" data-save-category>保存</button>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

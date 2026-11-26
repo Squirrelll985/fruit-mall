@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fruitmall.mapper.OrderMapper">
+
+    <sql id="baseColumns">
+        o.id, o.order_no, o.user_id, o.shop_id, o.total_amount, o.freight, o.pay_amount, o.status,
+        o.receiver_name, o.receiver_phone, o.receiver_address, o.remark,
+        o.pay_time, o.ship_time, o.create_time, o.update_time,
+        s.shop_name, u.username
+    </sql>
+
+    <sql id="listFrom">
+        FROM t_order o
+        JOIN t_shop s ON s.id = o.shop_id
+        JOIN t_user u ON u.id = o.user_id
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order(order_no, user_id, shop_id, total_amount, freight, pay_amount, status,
+                            receiver_name, receiver_phone, receiver_address, remark, create_time, update_time)
+        VALUES(#{orderNo}, #{userId}, #{shopId}, #{totalAmount}, #{freight}, #{payAmount}, #{status},
+               #{receiverName}, #{receiverPhone}, #{receiverAddress}, #{remark}, NOW(), NOW())
+    </insert>
+
+    <select id="findById" resultType="com.fruitmall.entity.Order">
+        SELECT <include refid="baseColumns"/>
+        <include refid="listFrom"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="pageByUser" resultType="com.fruitmall.entity.Order">
+        SELECT <include refid="baseColumns"/>
+        <include refid="listFrom"/>
+        WHERE o.user_id = #{userId}
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*) FROM t_order o
+        WHERE o.user_id = #{userId}
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+    </select>
+
+    <select id="pageByShop" resultType="com.fruitmall.entity.Order">
+        SELECT <include refid="baseColumns"/>
+        <include refid="listFrom"/>
+        WHERE o.shop_id = #{shopId}
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByShop" resultType="long">
+        SELECT COUNT(*) FROM t_order o
+        WHERE o.shop_id = #{shopId}
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+    </select>
+
+    <select id="pageAll" resultType="com.fruitmall.entity.Order">
+        SELECT <include refid="baseColumns"/>
+        <include refid="listFrom"/>
+        <where>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%') OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) <include refid="listFrom"/>
+        <where>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%') OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <!-- 带 fromStatus 条件，避免重复提交把已取消的订单又改成已支付 -->
+    <update id="updateStatus">
+        UPDATE t_order
+        SET status = #{toStatus}
+        <if test="payTime != null">, pay_time = #{payTime}</if>
+        <if test="shipTime != null">, ship_time = #{shipTime}</if>
+        , update_time = NOW()
+        WHERE id = #{id}
+        <if test="fromStatus != null">AND status = #{fromStatus}</if>
+    </update>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM t_order
+        <where>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="shopId != null">AND shop_id = #{shopId}</if>
+        </where>
+    </select>
+
+    <select id="sumPayAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM t_order
+        WHERE status IN ('PAID', 'SHIPPED', 'FINISHED')
+        <if test="shopId != null">AND shop_id = #{shopId}</if>
+    </select>
+
+    <!-- 近 7 天成交趋势，日期用子查询生成，避免有的日期没有订单时缺行 -->
+    <select id="trend7Days" resultType="java.util.Map">
+        SELECT d.day AS day,
+               DATE_FORMAT(d.day, '%m-%d') AS dayLabel,
+               IFNULL(SUM(o.pay_amount), 0) AS amount,
+               COUNT(o.id) AS orderCount
+        FROM (
+            SELECT DATE_SUB(CURDATE(), INTERVAL 6 DAY) AS day
+            UNION ALL SELECT DATE_SUB(CURDATE(), INTERVAL 5 DAY)
+            UNION ALL SELECT DATE_SUB(CURDATE(), INTERVAL 4 DAY)
+            UNION ALL SELECT DATE_SUB(CURDATE(), INTERVAL 3 DAY)
+            UNION ALL SELECT DATE_SUB(CURDATE(), INTERVAL 2 DAY)
+            UNION ALL SELECT DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+            UNION ALL SELECT CURDATE()
+        ) d
+        LEFT JOIN t_order o
+               ON DATE(o.create_time) = d.day
+              AND o.status IN ('PAID', 'SHIPPED', 'FINISHED')
+              <if test="shopId != null">AND o.shop_id = #{shopId}</if>
+        GROUP BY d.day
+        ORDER BY d.day ASC
+    </select>
+
+    <select id="salesByCategory" resultType="java.util.Map">
+        SELECT c.name AS categoryName, IFNULL(SUM(oi.subtotal), 0) AS amount, IFNULL(SUM(oi.quantity), 0) AS qty
+        FROM t_order_item oi
+        JOIN t_order o ON o.id = oi.order_id
+        JOIN t_product p ON p.id = oi.product_id
+        JOIN t_category c ON c.id = p.category_id
+        WHERE o.status IN ('PAID', 'SHIPPED', 'FINISHED')
+        <if test="shopId != null">AND o.shop_id = #{shopId}</if>
+        GROUP BY c.id, c.name
+        ORDER BY amount DESC
+    </select>
+</mapper>

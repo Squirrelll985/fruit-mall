@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商家中心 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span><span>商家中心</span>
+    </div>
+
+    <div class="admin-shell">
+        <div th:replace="~{fragments :: merchantSide('index')}"></div>
+
+        <div class="admin-main">
+            <div class="page-title">
+                <div>
+                    <h2 th:text="${shop.shopName}">店铺名称</h2>
+                    <div class="desc" th:text="${shop.intro}">店铺简介</div>
+                </div>
+                <a class="btn btn-primary" href="/merchant/product/form">发布新商品</a>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">在售商品</div>
+                    <div class="value">
+                        <span th:text="${overview['onSaleCount']}">0</span>
+                        <small th:text="${'/ 共 ' + overview['productCount'] + ' 件'}"></small>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">累计订单</div>
+                    <div class="value"><span th:text="${overview['orderCount']}">0</span><small>单</small></div>
+                </div>
+                <div class="stat-card accent">
+                    <div class="label">待发货</div>
+                    <div class="value"><span th:text="${overview['pendingShip']}">0</span><small>单</small></div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">累计成交额</div>
+                    <div class="value">
+                        <small style="margin-right:2px">¥</small><span
+                            th:text="${@vh.money(overview['salesAmount'])}">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>近 7 日成交趋势</h3>
+                    <span style="font-size:12px;color:#7b838f">仅统计已付款订单</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart">
+                        <div class="chart-col" th:each="row : ${trend}" th:title="${'订单数 ' + row['countText']}">
+                            <div class="chart-bar" th:style="${'height:' + row['bar'] + '%'}">
+                                <span class="chart-value" th:text="${row['amountText']}">0</span>
+                            </div>
+                            <div class="chart-label" th:text="${row['dayLabel']}">日期</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>库存预警</h3>
+                    <span style="font-size:12px;color:#7b838f">库存低于 20 件的在售商品</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>商品</th>
+                            <th>分类</th>
+                            <th>售价</th>
+                            <th>剩余库存</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${lowStock}">
+                            <td>
+                                <div class="cell-product">
+                                    <img class="thumb-sm" th:src="${p.coverImage}" th:alt="${p.name}">
+                                    <div>
+                                        <div class="name" th:text="${p.name}">商品</div>
+                                        <div class="sub" th:text="${p.subtitle}">副标题</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${p.categoryName}">分类</td>
+                            <td th:text="${'¥' + @vh.money(p.price)}">价格</td>
+                            <td><b style="color:#c8402f" th:text="${p.stock}">0</b></td>
+                            <td><a class="text-link" th:href="@{/merchant/product/form(id=${p.id})}">补货</a></td>
+                        </tr>
+                        <tr th:if="${lowStock.isEmpty()}">
+                            <td colspan="5" style="text-align:center;color:#7b838f;padding:26px">暂无库存预警</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

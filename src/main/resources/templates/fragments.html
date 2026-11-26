@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================= 公共头部 ================= -->
+<header class="site-header" th:fragment="header">
+    <div class="container header-top">
+        <a class="logo" href="/">果然鲜<small>水果商城</small></a>
+
+        <form class="search-form" action="/products" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="搜一搜：车厘子 / 芒果 / 榴莲">
+            <button type="submit">搜索</button>
+        </form>
+
+        <div class="header-actions">
+            <th:block th:if="${loginUser == null}">
+                <a href="/login">登录</a>
+                <a href="/register">注册</a>
+            </th:block>
+            <th:block th:if="${loginUser != null}">
+                <span class="user-chip">
+                    <span th:text="${loginUser.realName}">用户</span>
+                    <span th:text="${'· ' + @vh.roleText(loginUser.role)}">角色</span>
+                </span>
+                <a th:if="${loginUser.role == 'ADMIN'}" href="/admin/dashboard">后台管理</a>
+                <a th:if="${loginUser.role == 'MERCHANT'}" href="/merchant">商家中心</a>
+                <a th:if="${loginUser.role == 'CUSTOMER'}" href="/orders">我的订单</a>
+                <button class="text-link" type="button" data-logout>退出</button>
+            </th:block>
+            <a class="cart-link" href="/cart">购物车<span class="cart-badge" th:text="${cartCount}">0</span></a>
+        </div>
+    </div>
+
+    <nav class="cat-nav">
+        <div class="container">
+            <ul>
+                <li><a href="/products">全部商品</a></li>
+                <li th:each="c : ${categories}">
+                    <a th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">分类</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<!-- ================= 公共页脚 ================= -->
+<footer class="site-footer" th:fragment="footer">
+    <div class="container">
+        <div class="footer-cols">
+            <div>
+                <h4>果然鲜水果商城</h4>
+                <p>产地直采 · 冷链配送 · 当日新鲜</p>
+                <p>企业实训1（WEB项目实习）课程设计作品</p>
+            </div>
+            <div>
+                <h4>购物指南</h4>
+                <ul>
+                    <li>下单与支付说明</li>
+                    <li>配送范围与时效</li>
+                    <li>售后与退换货</li>
+                </ul>
+            </div>
+            <div>
+                <h4>联系我们</h4>
+                <p>客服电话：0532-8888 6666</p>
+                <p>服务时间：09:00 - 21:00</p>
+                <p>实习地点：图文楼 510 实验室</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 果然鲜水果商城 · 课程设计演示项目</span>
+            <span>技术栈：Spring Boot 3 + MyBatis + MySQL + Thymeleaf</span>
+        </div>
+    </div>
+</footer>
+
+<!-- ================= 分页组件 ================= -->
+<div class="pager" th:fragment="pager(result, pageUrl)" th:if="${result != null and result.pages > 1}">
+    <a th:if="${result.page > 1}" th:href="${pageUrl + (result.page - 1)}">上一页</a>
+    <span th:if="${result.page <= 1}" class="disabled">上一页</span>
+    <a th:each="i : ${#numbers.sequence(1, result.pages)}"
+       th:href="${pageUrl + i}" th:text="${i}" th:classappend="${i == result.page} ? 'on' : ''">1</a>
+    <a th:if="${result.page < result.pages}" th:href="${pageUrl + (result.page + 1)}">下一页</a>
+    <span th:if="${result.page >= result.pages}" class="disabled">下一页</span>
+</div>
+
+<!-- ================= 后台侧栏 ================= -->
+<aside class="side-nav" th:fragment="merchantSide(active)">
+    <div class="side-title">商家中心</div>
+    <a href="/merchant" th:classappend="${active == 'index'} ? 'on' : ''">经营概览</a>
+    <a href="/merchant/products" th:classappend="${active == 'products'} ? 'on' : ''">商品管理</a>
+    <a href="/merchant/orders" th:classappend="${active == 'orders'} ? 'on' : ''">订单发货</a>
+    <a href="/">返回前台商城</a>
+</aside>
+
+<aside class="side-nav" th:fragment="adminSide(active)">
+    <div class="side-title">平台管理</div>
+    <a href="/admin/dashboard" th:classappend="${active == 'dashboard'} ? 'on' : ''">数据看板</a>
+    <a href="/admin/users" th:classappend="${active == 'users'} ? 'on' : ''">用户管理</a>
+    <a href="/admin/categories" th:classappend="${active == 'categories'} ? 'on' : ''">分类维护</a>
+    <a href="/admin/orders" th:classappend="${active == 'orders'} ? 'on' : ''">全站订单</a>
+    <a href="/">返回前台商城</a>
+</aside>
+
+<!-- ================= 提示容器 ================= -->
+<div class="toast-wrap" th:fragment="toast"></div>
+
+</body>
+</html>

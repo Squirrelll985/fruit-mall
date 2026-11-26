@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的订单 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span><span>我的订单</span>
+    </div>
+
+    <div class="tabs">
+        <a href="/orders" th:classappend="${status == ''} ? 'on' : ''">全部订单</a>
+        <a href="/orders?status=PENDING_PAY" th:classappend="${status == 'PENDING_PAY'} ? 'on' : ''">待付款</a>
+        <a href="/orders?status=PAID" th:classappend="${status == 'PAID'} ? 'on' : ''">待发货</a>
+        <a href="/orders?status=SHIPPED" th:classappend="${status == 'SHIPPED'} ? 'on' : ''">已发货</a>
+        <a href="/orders?status=FINISHED" th:classappend="${status == 'FINISHED'} ? 'on' : ''">已完成</a>
+        <a href="/orders?status=CANCELLED" th:classappend="${status == 'CANCELLED'} ? 'on' : ''">已取消</a>
+    </div>
+
+    <div class="empty" th:if="${result.total == 0}">
+        <div class="icon">📦</div>
+        <p>这里还没有订单</p>
+        <a class="btn btn-primary" href="/products">去挑点水果</a>
+    </div>
+
+    <div class="order-card" th:each="o : ${result.list}">
+        <div class="order-head">
+            <div>
+                <span class="no" th:text="${'订单号 ' + o.orderNo}">订单号</span>
+                <span th:text="${@vh.time(o.createTime)}">下单时间</span>
+                <span style="margin-left:16px" th:text="${o.shopName}">店铺</span>
+            </div>
+            <span class="status" th:classappend="${'status-' + o.status}"
+                  th:text="${@vh.statusText(o.status)}">状态</span>
+        </div>
+        <div class="order-body">
+            <div class="order-items">
+                <div class="order-item" th:each="item : ${o.items}">
+                    <img th:src="${item.productImage}" th:alt="${item.productName}">
+                    <div class="grow">
+                        <div class="name" th:text="${item.productName}">商品</div>
+                        <div class="spec" th:text="${'¥' + @vh.money(item.price) + ' × ' + item.quantity}">规格</div>
+                    </div>
+                    <div th:text="${'¥' + @vh.money(item.subtotal)}">小计</div>
+                </div>
+            </div>
+            <div class="order-side">
+                <div th:text="${'商品 ¥' + @vh.money(o.totalAmount) + '　运费 ¥' + @vh.money(o.freight)}">金额明细</div>
+                <div class="amount">实付 <b th:text="${'¥' + @vh.money(o.payAmount)}">0.00</b></div>
+                <div class="actions" style="justify-content:flex-end" th:if="${o.status == 'PENDING_PAY'}">
+                    <button class="btn btn-sm btn-primary" type="button"
+                            th:attr="data-order-action='pay',data-order-id=${o.id}">去支付</button>
+                    <button class="btn btn-sm" type="button"
+                            th:attr="data-order-action='cancel',data-order-id=${o.id}">取消订单</button>
+                </div>
+                <div class="actions" style="justify-content:flex-end" th:if="${o.status == 'SHIPPED'}">
+                    <button class="btn btn-sm btn-primary" type="button"
+                            th:attr="data-order-action='confirm',data-order-id=${o.id}">确认收货</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments :: pager(${result}, ${pageUrl})}"></div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

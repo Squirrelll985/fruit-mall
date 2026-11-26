@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>订单发货 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="/merchant">商家中心</a><span>/</span><span>订单发货</span>
+    </div>
+
+    <div class="admin-shell">
+        <div th:replace="~{fragments :: merchantSide('orders')}"></div>
+
+        <div class="admin-main">
+            <div class="page-title">
+                <div>
+                    <h2>订单发货</h2>
+                    <div class="desc" th:text="${'当前店铺：' + shop.shopName + '，共 ' + result.total + ' 张订单'}">说明</div>
+                </div>
+            </div>
+
+            <div class="tabs" style="margin-bottom:0">
+                <a href="/merchant/orders" th:classappend="${status == ''} ? 'on' : ''">全部</a>
+                <a href="/merchant/orders?status=PAID" th:classappend="${status == 'PAID'} ? 'on' : ''">待发货</a>
+                <a href="/merchant/orders?status=SHIPPED" th:classappend="${status == 'SHIPPED'} ? 'on' : ''">已发货</a>
+                <a href="/merchant/orders?status=FINISHED" th:classappend="${status == 'FINISHED'} ? 'on' : ''">已完成</a>
+            </div>
+
+            <div class="empty" th:if="${result.total == 0}" style="background:#fff;border:1px solid #e8eaed;border-radius:10px">
+                <div class="icon">📦</div>
+                <p>没有符合条件的订单</p>
+            </div>
+
+            <div class="order-card" th:each="o : ${result.list}">
+                <div class="order-head">
+                    <div>
+                        <span class="no" th:text="${'订单号 ' + o.orderNo}">订单号</span>
+                        <span th:text="${@vh.time(o.createTime)}">下单时间</span>
+                        <span style="margin-left:16px" th:text="${'买家 ' + o.username}">买家</span>
+                    </div>
+                    <span class="status" th:classappend="${'status-' + o.status}"
+                          th:text="${@vh.statusText(o.status)}">状态</span>
+                </div>
+                <div class="order-body">
+                    <div class="order-items">
+                        <div class="order-item" th:each="item : ${o.items}">
+                            <img th:src="${item.productImage}" th:alt="${item.productName}">
+                            <div class="grow">
+                                <div class="name" th:text="${item.productName}">商品</div>
+                                <div class="spec" th:text="${'¥' + @vh.money(item.price) + ' × ' + item.quantity}">规格</div>
+                            </div>
+                            <div th:text="${'¥' + @vh.money(item.subtotal)}">小计</div>
+                        </div>
+                        <div style="font-size:12px;color:#7b838f;margin-top:4px"
+                             th:text="${'收货信息：' + o.receiverName + '　' + o.receiverPhone + '　' + o.receiverAddress}">收货信息</div>
+                        <div style="font-size:12px;color:#7b838f" th:if="${o.remark != null and o.remark != ''}"
+                             th:text="${'买家备注：' + o.remark}">备注</div>
+                    </div>
+                    <div class="order-side">
+                        <div class="amount">实付 <b th:text="${'¥' + @vh.money(o.payAmount)}">0.00</b></div>
+                        <div th:if="${o.payTime != null}" th:text="${'付款 ' + @vh.time(o.payTime)}">付款时间</div>
+                        <div th:if="${o.shipTime != null}" th:text="${'发货 ' + @vh.time(o.shipTime)}">发货时间</div>
+                        <div class="actions" style="justify-content:flex-end" th:if="${o.status == 'PAID'}">
+                            <button class="btn btn-sm btn-primary" type="button"
+                                    th:attr="data-ship=${o.id}">确认发货</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments :: pager(${result}, ${pageUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

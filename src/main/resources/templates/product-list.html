@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表 - 果然鲜水果商城</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span><span>全部商品</span>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-line">
+            <span class="label">分类：</span>
+            <a th:href="@{/products(keyword=${keyword}, sort=${sort})}"
+               th:classappend="${categoryId == null} ? 'on' : ''">全部</a>
+            <a th:each="c : ${categories}"
+               th:href="@{/products(categoryId=${c.id}, keyword=${keyword}, sort=${sort})}"
+               th:text="${c.name}" th:classappend="${categoryId != null and categoryId == c.id} ? 'on' : ''">分类</a>
+        </div>
+        <div class="filter-line">
+            <span class="label">排序：</span>
+            <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword})}"
+               th:classappend="${sort == 'default'} ? 'on' : ''">综合</a>
+            <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, sort='sales')}"
+               th:classappend="${sort == 'sales'} ? 'on' : ''">销量</a>
+            <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, sort='priceAsc')}"
+               th:classappend="${sort == 'priceAsc'} ? 'on' : ''">价格从低到高</a>
+            <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, sort='priceDesc')}"
+               th:classappend="${sort == 'priceDesc'} ? 'on' : ''">价格从高到低</a>
+        </div>
+    </div>
+
+    <div class="result-count">
+        <span th:if="${keyword != null and keyword != ''}">
+            搜索“<b th:text="${keyword}">关键词</b>”，
+        </span>
+        共 <b th:text="${result.total}">0</b> 件商品
+    </div>
+
+    <div class="product-grid" th:if="${result.total > 0}">
+        <a class="product-card" th:each="p : ${result.list}" th:href="@{'/product/' + ${p.id}}">
+            <span class="thumb"><img th:src="${p.coverImage}" th:alt="${p.name}"></span>
+            <div class="body">
+                <div class="name" th:text="${p.name}">商品名称</div>
+                <div class="subtitle" th:text="${p.subtitle}">卖点</div>
+                <div class="meta-row">
+                    <span class="tag" th:text="${p.shopName}">店铺</span>
+                    <span th:text="${'已售 ' + p.sales}">已售</span>
+                </div>
+                <div class="price-row">
+                    <span class="price">¥<span th:text="${@vh.money(p.price)}">0.00</span></span>
+                    <span class="price-old" th:if="${p.originalPrice != null}"
+                          th:text="${'¥' + @vh.money(p.originalPrice)}">0.00</span>
+                    <span class="tag tag-orange" th:text="${p.unit}">份</span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="empty" th:if="${result.total == 0}">
+        <div class="icon">🍃</div>
+        <p>没有找到符合条件的水果，换个关键词试试</p>
+        <a class="btn" href="/products">查看全部商品</a>
+    </div>
+
+    <div th:replace="~{fragments :: pager(${result}, ${pageUrl})}"></div>
+
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
